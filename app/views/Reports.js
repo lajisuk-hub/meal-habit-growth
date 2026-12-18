@@ -122,7 +122,7 @@ export default function Reports({ info, onCredit }) {
               <button className="link" onClick={async () => setOpen(await api(`/api/report?id=${r.id}`))}>
                 {r.cls} {r.childName} · {r.from} ~ {r.to}
               </button>
-              <span className="small muted"> {r.createdAt?.slice(0, 10)}</span>
+              <span className="small muted"> {r.createdAt && new Date(r.createdAt).toLocaleDateString('ko-KR')}</span>
             </li>
           ))}
         </ul>
@@ -133,7 +133,7 @@ export default function Reports({ info, onCredit }) {
           <ul className="small">
             {info.credits.log.map((l, i) => (
               <li key={i}>
-                {l.at.slice(0, 10)} {l.delta > 0 ? `+${l.delta}` : l.delta}장 · {l.note}
+                {new Date(l.at).toLocaleDateString('ko-KR')} {l.delta > 0 ? `+${l.delta}` : l.delta}장 · {l.note}
               </li>
             ))}
           </ul>

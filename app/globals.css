@@ -161,7 +161,7 @@ table.admin td { font-size: 14px; }
 @media print {
   @page { size: A4 portrait; margin: 0; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  body { background: #fff; }
+  html, body { background: #fff !important; }
   .no-print, .top, .tabs, .edit-tip, .msg { display: none !important; }
   .wrap { padding: 0; max-width: none; }
   .report { border: 0; padding: 0 14mm; border-radius: 0; }
@@ -174,4 +174,14 @@ table.admin td { font-size: 14px; }
   .photos { grid-template-columns: 1fr 1fr; }
   .photos img { aspect-ratio: 16/10; }
   .label-sheet { grid-template-columns: repeat(4, 1fr); }
+}
+
+/* 휴대폰에서 위쪽 띠가 꺾이지 않게 */
+.role, .credit, .btn.small, .top .btn { white-space: nowrap; }
+.brand { min-width: 0; }
+.brand b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) {
+  .top { padding: 10px 12px; gap: 8px; }
+  .brand { font-size: 15px; }
+  .btn.photo { font-size: 15px; padding: 16px 8px; }
 }

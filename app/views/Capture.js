@@ -105,7 +105,7 @@ function ClassShot({ date, kids, onSaved }) {
     <div className="card">
       <p className="hint">책상 위 식판들이 모두 보이게 <b>위에서</b> 찍어 주세요. 아이 얼굴은 나오지 않게, 식판에 <b>이름표</b>를 붙이면 더 정확해요.</p>
       <div className="row">
-        <PhotoButton label="먹기 전 (배식 직후)" done={!!before} onPick={(f) => pick('before', f)} />
+        <PhotoButton label="먹기 전" done={!!before} onPick={(f) => pick('before', f)} />
         <PhotoButton label="먹은 뒤" done={!!after} onPick={(f) => pick('after', f)} />
       </div>
       <div className="row thumbs">
@@ -200,16 +200,17 @@ function OneShot({ date, kids, meals, onSaved }) {
   );
 }
 
+let saveChain = Promise.resolve();
+
 // ── 오늘 현황 + 「한 번 더!」·「새 음식」 ──────────────────────────────
 function Status({ date, kids, meals, foods, onChange, latest }) {
   const [open, setOpen] = useState(null);
   async function patch(kidId, p) {
     onChange(kidId, p); // 화면 먼저(빠르게 두 번 눌러도 앞의 것이 지워지지 않게 최신 값 기준)
-    try {
-      await api('/api/meals', { method: 'POST', body: { date, entries: [{ childId: kidId, patch: p }] } });
-    } catch (e) {
-      alert('저장하지 못했어요: ' + e.message);
-    }
+    // 서버는 「읽고-고치고-쓰기」라 동시에 보내면 앞의 것이 덮인다 → 차례로 한 번에 하나씩 보낸다
+    saveChain = saveChain
+      .then(() => api('/api/meals', { method: 'POST', body: { date, entries: [{ childId: kidId, patch: p }] } }))
+      .catch((e) => alert('저장하지 못했어요: ' + e.message));
   }
   const done = kids.filter((k) => meals[k.id]?.[date]?.after || meals[k.id]?.[date]?.absent).length;
   return (

@@ -114,7 +114,7 @@ export default function Admin() {
               <tr key={o.code}>
                 <td>
                   <b>{o.name}</b>
-                  <div className="small muted">{o.createdAt?.slice(0, 10)} {o.consent ? '· 동의✓' : '· 동의 전'}</div>
+                  <div className="small muted">{o.createdAt && new Date(o.createdAt).toLocaleDateString('ko-KR')} {o.consent ? '· 동의✓' : '· 동의 전'}</div>
                 </td>
                 <td className="small">
                   코드 <b>{o.code}</b>
@@ -135,7 +135,7 @@ export default function Admin() {
                 <td>{o.reports}장</td>
                 <td>
                   <b>{o.balance}장</b>
-                  {o.lastCharge && <div className="small muted">최근 충전 {o.lastCharge.at.slice(0, 10)} +{o.lastCharge.delta}</div>}
+                  {o.lastCharge && <div className="small muted">최근 충전 {new Date(o.lastCharge.at).toLocaleDateString('ko-KR')} +{o.lastCharge.delta}</div>}
                 </td>
                 <td>
                   <div className="bar">

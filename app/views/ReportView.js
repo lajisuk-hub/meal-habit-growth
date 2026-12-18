@@ -73,6 +73,9 @@ function Line({ daily }) {
   );
 }
 
+// 같은 아이 파일에 동시에 쓰면 덮이므로 차례로 보낸다
+let chain = Promise.resolve();
+
 const SECTIONS = [
   ['good', '😊 잘 먹고 있어요'],
   ['picky', '🥕 더 친해질 음식'],
@@ -106,9 +109,9 @@ export default function ReportView({ report, info, onBack, notice }) {
 
   async function editAmount(date, food, pct) {
     setDays((d) => ({ ...d, [date]: { ...d[date], amounts: { ...(d[date].amounts || {}), [food]: pct } } }));
-    await api('/api/meals', { method: 'POST', body: { date, entries: [{ childId: rep.childId, patch: { amounts: { [food]: pct } } }] } }).catch((e) =>
-      alert('저장하지 못했어요: ' + e.message)
-    );
+    chain = chain
+      .then(() => api('/api/meals', { method: 'POST', body: { date, entries: [{ childId: rep.childId, patch: { amounts: { [food]: pct } } }] } }))
+      .catch((e) => alert('저장하지 못했어요: ' + e.message));
   }
 
   function copyText() {
@@ -215,7 +218,7 @@ export default function ReportView({ report, info, onBack, notice }) {
               <h3>📝 관찰일지용 문장</h3>
               <EditableText value={t.observation || ''} onChange={(v) => editText('observation', v)} />
             </section>
-            <section className="rep-sec">
+            <section className={`rep-sec ${t.teacher ? '' : 'no-print'}`}>
               <h3>선생님 한마디</h3>
               <EditableText value={t.teacher || '(눌러서 적어 주세요)'} onChange={(v) => editText('teacher', v)} />
             </section>
